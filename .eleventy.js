@@ -1,3 +1,6 @@
+const fs = require("fs");
+const path = require("path");
+
 const MESES = [
   "enero", "febrero", "marzo", "abril", "mayo", "junio",
   "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
@@ -10,6 +13,21 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
   eleventyConfig.addPassthroughCopy({ "nuestros-podcasts.html": "nuestros-podcasts/index.html" });
+
+  // nuestros-podcasts.html se reemplaza completo y no trae el ícono de pestaña.
+  // Se agrega aquí, en la copia publicada, para no tener que editar ese archivo.
+  eleventyConfig.on("eleventy.after", ({ dir }) => {
+    const pagina = path.join(dir.output, "nuestros-podcasts", "index.html");
+    if (!fs.existsSync(pagina)) return;
+    const html = fs.readFileSync(pagina, "utf8");
+    if (/<link[^>]+rel=["']?(shortcut )?icon/i.test(html)) return;
+    const icono = [
+      '<link rel="icon" href="/assets/img/logos/favicon.ico" sizes="16x16 32x32 48x48">',
+      '<link rel="icon" type="image/png" href="/assets/img/logos/favicon.png" sizes="192x192">',
+      '<link rel="apple-touch-icon" href="/assets/img/logos/apple-touch-icon.png">',
+      ].join("\n");
+    fs.writeFileSync(pagina, html.replace(/<\/head>/i, (cierre) => `${icono}\n${cierre}`));
+  });
 
   eleventyConfig.addCollection("blogPosts", function (collectionApi) {
     // Más reciente primero. Usa page.date (siempre es un objeto Date en Eleventy),
