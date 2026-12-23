@@ -9,6 +9,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ "admin": "admin" });
   eleventyConfig.addPassthroughCopy({ "src/robots.txt": "robots.txt" });
   eleventyConfig.addPassthroughCopy({ "src/_headers": "_headers" });
+  eleventyConfig.addPassthroughCopy({ "nuestros-podcasts.html": "nuestros-podcasts/index.html" });
 
   eleventyConfig.addCollection("blogPosts", function (collectionApi) {
     // Más reciente primero. Usa page.date (siempre es un objeto Date en Eleventy),
